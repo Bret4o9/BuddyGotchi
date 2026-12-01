@@ -58,7 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.buddygotchi.ui.theme.NothingRed
+import com.example.buddygotchi.ui.theme.*
 import org.json.JSONArray
 import java.io.ByteArrayInputStream
 import java.io.File
@@ -447,6 +447,7 @@ fun Buddy3DView(
 
 @Composable
 fun Buddy3DStudioDialog(
+    initialShowItems: Boolean = false,
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -459,10 +460,23 @@ fun Buddy3DStudioDialog(
     val activeModelId by Buddy3DManager.activeModelIdState
     val activeCharIndex by Buddy3DManager.activeCharacterIndexState
     val equippedPetId by AccountAndInventoryManager.equippedPetIdState
+    val unlockedItemIds = AccountAndInventoryManager.unlockedItemIdsState
+    val allItems = AccountAndInventoryManager.itemCatalog
+
+    var showItemsSection by remember { mutableStateOf(initialShowItems) }
+    var showOnlyOwnedItems by remember { mutableStateOf(true) }
 
     // Filter pets based on active mode (2D Buddy shows 2D pets only; 3D Buddy shows 3D pets only)
     val filteredPets = remember(displayMode) {
         AccountAndInventoryManager.petCatalog.filter { it.displayMode == displayMode }
+    }
+
+    val displayedItems = remember(showOnlyOwnedItems, unlockedItemIds.size) {
+        if (showOnlyOwnedItems) {
+            allItems.filter { it.id in unlockedItemIds }
+        } else {
+            allItems
+        }
     }
 
     Dialog(
@@ -474,8 +488,8 @@ fun Buddy3DStudioDialog(
                 .fillMaxWidth(0.92f)
                 .wrapContentHeight(),
             shape = RoundedCornerShape(24.dp),
-            color = Color(0xFF121212),
-            border = BorderStroke(1.dp, Color(0xFF2E2E2E))
+            color = NothingCardSurface,
+            border = BorderStroke(1.dp, NothingBorder)
         ) {
             Column(
                 modifier = Modifier
@@ -496,24 +510,25 @@ fun Buddy3DStudioDialog(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 1.5.sp,
-                            color = Color.White
+                            color = NothingWhite
                         )
                         Text(
-                            text = "SELECT 2D / 3D COMPANION",
+                            text = if (showItemsSection) "VISUAL ITEMS INVENTORY" else "SELECT 2D / 3D COMPANION",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 9.sp,
-                            color = Color(0xFF8E8E8E)
+                            color = NothingTextSecondary
                         )
                     }
                     Box(
                         modifier = Modifier
                             .size(28.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(NothingSurfaceVariant)
+                            .border(1.dp, NothingBorder, CircleShape)
                             .clickable { onDismiss() },
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(text = "✕", fontSize = 12.sp, color = Color.White)
+                        Text(text = "✕", fontSize = 12.sp, color = NothingWhite)
                     }
                 }
 
@@ -522,8 +537,8 @@ fun Buddy3DStudioDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFF1C1C1C))
-                        .border(1.dp, Color(0xFF2C2C2C), RoundedCornerShape(12.dp))
+                        .background(NothingSurfaceVariant)
+                        .border(1.dp, NothingBorder, RoundedCornerShape(12.dp))
                         .padding(4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -541,11 +556,11 @@ fun Buddy3DStudioDialog(
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = " 2D Buddy ",
+                            text = "2D Buddy",
                             fontFamily = FontFamily.Monospace,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (is2D) Color.White else Color(0xFF9E9E9E)
+                            color = if (is2D) Color.White else NothingTextSecondary
                         )
                     }
                     Box(
@@ -567,7 +582,7 @@ fun Buddy3DStudioDialog(
                             fontFamily = FontFamily.Monospace,
                             fontSize = 10.5.sp,
                             fontWeight = FontWeight.Bold,
-                            color = if (!is2D) Color.White else Color(0xFF9E9E9E)
+                            color = if (!is2D) Color.White else NothingTextSecondary
                         )
                     }
                 }
@@ -578,8 +593,8 @@ fun Buddy3DStudioDialog(
                         .fillMaxWidth()
                         .height(150.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF181818))
-                        .border(1.dp, Color(0xFF2A2A2A), RoundedCornerShape(16.dp)),
+                        .background(NothingDarkBackground)
+                        .border(1.dp, NothingBorder, RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     if (displayMode == BuddyDisplayMode.CLASSIC_2D) {
@@ -594,112 +609,316 @@ fun Buddy3DStudioDialog(
                         text = if (displayMode == BuddyDisplayMode.THREE_D) "DRAG TO ROTATE • TAP TO PET" else "CLASSIC 2D MODE",
                         fontFamily = FontFamily.Monospace,
                         fontSize = 8.5.sp,
-                        color = Color(0xFF777777),
+                        color = NothingTextTertiary,
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(bottom = 6.dp)
                     )
                 }
 
-                // 3. Buddy Selection Grid (3x3 visible, scrollable up and down)
-                Column(
+                // 3. BUDDIES / ITEMS Switcher Button Row directly below the Buddy preview
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Text(
-                        text = "BUDDY CATALOG",
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 9.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFFAAAAAA)
-                    )
-
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(3),
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (!showItemsSection) NothingRed else NothingSurfaceVariant,
+                        border = BorderStroke(1.dp, if (!showItemsSection) NothingRed else NothingBorder),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 240.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showItemsSection = false }
                     ) {
-                        items(filteredPets) { pet ->
-                            val isSelected = when (pet.displayMode) {
-                                BuddyDisplayMode.CLASSIC_2D -> displayMode == BuddyDisplayMode.CLASSIC_2D
-                                BuddyDisplayMode.THREE_D -> {
-                                    displayMode == BuddyDisplayMode.THREE_D &&
-                                        activeModelId == pet.modelId &&
-                                        activeCharIndex == pet.characterIndex
-                                }
-                            }
+                        Box(
+                            modifier = Modifier.padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "BUDDIES",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp,
+                                color = if (!showItemsSection) Color.White else NothingWhite
+                            )
+                        }
+                    }
 
-                            val screenshot = remember(pet.id) {
-                                Buddy3DManager.getBuddyScreenshotBitmap(context, pet.id)
-                            }
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (showItemsSection) NothingRed else NothingSurfaceVariant,
+                        border = BorderStroke(1.dp, if (showItemsSection) NothingRed else NothingBorder),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { showItemsSection = true }
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 9.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "ITEMS",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp,
+                                color = if (showItemsSection) Color.White else NothingWhite
+                            )
+                        }
+                    }
+                }
 
-                            val buddyDisplayName = remember(pet.id) {
-                                when (pet.id) {
-                                    "pet_2d_classic" -> "2D Classic"
-                                    "pet_buddybot_cc0" -> "BuddyBot"
-                                    "pet_ssrb_greybie" -> "Greybie"
-                                    "pet_ssrb_camoue" -> "Camoue"
-                                    "pet_ssrb_boitan" -> "Boitan"
-                                    "pet_ssrb_trio" -> "Trio"
-                                    else -> pet.name.replace(" (3D)", "").trim()
-                                }
-                            }
+                // 4. Scrollable Grid Section (Buddy Catalog OR Items Inventory with Owned/All Filter)
+                if (!showItemsSection) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "BUDDY CATALOG",
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 9.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = NothingTextSecondary
+                        )
 
-                            Column(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isSelected) NothingRed.copy(alpha = 0.16f) else Color(0xFF191919))
-                                    .border(
-                                        width = if (isSelected) 1.5.dp else 0.8.dp,
-                                        color = if (isSelected) NothingRed else Color(0xFF2C2C2C),
-                                        shape = RoundedCornerShape(12.dp)
-                                    )
-                                    .clickable {
-                                        AccountAndInventoryManager.equipPet(context, pet.id)
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(3),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 220.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(filteredPets) { pet ->
+                                val isSelected = when (pet.displayMode) {
+                                    BuddyDisplayMode.CLASSIC_2D -> displayMode == BuddyDisplayMode.CLASSIC_2D
+                                    BuddyDisplayMode.THREE_D -> {
+                                        displayMode == BuddyDisplayMode.THREE_D &&
+                                            activeModelId == pet.modelId &&
+                                            activeCharIndex == pet.characterIndex
                                     }
-                                    .padding(vertical = 8.dp, horizontal = 4.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
-                            ) {
-                                if (screenshot != null) {
-                                    Image(
-                                        bitmap = screenshot.asImageBitmap(),
-                                        contentDescription = buddyDisplayName,
-                                        modifier = Modifier
-                                            .size(52.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                    )
-                                } else {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(52.dp)
-                                            .clip(RoundedCornerShape(8.dp))
-                                            .background(Color(0xFF222222)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = buddyDisplayName.take(2).uppercase(),
-                                            fontFamily = FontFamily.Monospace,
-                                            fontSize = 11.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White
+                                }
+
+                                val screenshot = remember(pet.id) {
+                                    Buddy3DManager.getBuddyScreenshotBitmap(context, pet.id)
+                                }
+
+                                val buddyDisplayName = remember(pet.id) {
+                                    when (pet.id) {
+                                        "pet_2d_classic" -> "2D Classic"
+                                        "pet_buddybot_cc0" -> "BuddyBot"
+                                        "pet_ssrb_greybie" -> "Greybie"
+                                        "pet_ssrb_camoue" -> "Camoue"
+                                        "pet_ssrb_boitan" -> "Boitan"
+                                        "pet_ssrb_trio" -> "Trio"
+                                        else -> pet.name.replace(" (3D)", "").trim()
+                                    }
+                                }
+
+                                Column(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isSelected) NothingRed.copy(alpha = 0.16f) else NothingDarkBackground)
+                                        .border(
+                                            width = if (isSelected) 1.5.dp else 0.8.dp,
+                                            color = if (isSelected) NothingRed else NothingBorder,
+                                            shape = RoundedCornerShape(12.dp)
                                         )
+                                        .clickable {
+                                            AccountAndInventoryManager.equipPet(context, pet.id)
+                                        }
+                                        .padding(vertical = 8.dp, horizontal = 4.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    if (screenshot != null) {
+                                        Image(
+                                            bitmap = screenshot.asImageBitmap(),
+                                            contentDescription = buddyDisplayName,
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                        )
+                                    } else {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .background(NothingSurfaceVariant),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = buddyDisplayName.take(2).uppercase(),
+                                                fontFamily = FontFamily.Monospace,
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = NothingWhite
+                                            )
+                                        }
                                     }
+                                    Spacer(modifier = Modifier.height(5.dp))
+                                    Text(
+                                        text = buddyDisplayName,
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 9.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (isSelected) NothingRed else NothingWhite,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        textAlign = TextAlign.Center
+                                    )
                                 }
-                                Spacer(modifier = Modifier.height(5.dp))
+                            }
+                        }
+                    }
+                } else {
+                    // Purely visual scrollable Items Inventory with OWNED / ALL filter
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "ITEMS [ ${displayedItems.size} / ${allItems.size} ]",
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = NothingTextSecondary
+                            )
+
+                            // Filter pills: OWNED | ALL
+                            Row(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(NothingSurfaceVariant)
+                                    .border(1.dp, NothingBorder, RoundedCornerShape(8.dp))
+                                    .padding(2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(if (showOnlyOwnedItems) NothingRed else Color.Transparent)
+                                        .clickable { showOnlyOwnedItems = true }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = "OWNED",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (showOnlyOwnedItems) Color.White else NothingTextSecondary
+                                    )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(6.dp))
+                                        .background(if (!showOnlyOwnedItems) NothingRed else Color.Transparent)
+                                        .clickable { showOnlyOwnedItems = false }
+                                        .padding(horizontal = 9.dp, vertical = 4.dp)
+                                ) {
+                                    Text(
+                                        text = "ALL",
+                                        fontFamily = FontFamily.Monospace,
+                                        fontSize = 8.5.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (!showOnlyOwnedItems) Color.White else NothingTextSecondary
+                                    )
+                                }
+                            }
+                        }
+
+                        if (displayedItems.isEmpty()) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(NothingDarkBackground)
+                                    .border(1.dp, NothingBorder, RoundedCornerShape(14.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 Text(
-                                    text = buddyDisplayName,
+                                    text = "NO OWNED ITEMS YET",
                                     fontFamily = FontFamily.Monospace,
                                     fontSize = 9.5.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else Color(0xFFCCCCCC),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textAlign = TextAlign.Center
+                                    color = NothingTextTertiary
                                 )
+                            }
+                        } else {
+                            LazyVerticalGrid(
+                                columns = GridCells.Fixed(3),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(max = 220.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                items(displayedItems, key = { it.id }) { item ->
+                                    val isOwned = item.id in unlockedItemIds
+                                    Column(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(12.dp))
+                                            .background(NothingDarkBackground)
+                                            .border(
+                                                width = if (isOwned) 1.dp else 0.8.dp,
+                                                color = if (isOwned) NothingBorder else NothingBorder.copy(alpha = 0.45f),
+                                                shape = RoundedCornerShape(12.dp)
+                                            )
+                                            .padding(vertical = 8.dp, horizontal = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(52.dp)
+                                                .clip(RoundedCornerShape(9.dp))
+                                                .background(NothingCardSurface),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            PlaceholderCubeVisual(
+                                                size = 38.dp,
+                                                accentHighlight = isOwned
+                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .align(Alignment.TopEnd)
+                                                    .padding(4.dp)
+                                                    .size(6.dp)
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        if (isOwned) Color(0xFF00E676) else NothingTextTertiary.copy(alpha = 0.4f)
+                                                    )
+                                            )
+                                        }
+                                        Text(
+                                            text = item.name,
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 8.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isOwned) NothingWhite else NothingTextTertiary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            textAlign = TextAlign.Center
+                                        )
+                                        Text(
+                                            text = if (isOwned) item.slot else "LOCKED",
+                                            fontFamily = FontFamily.Monospace,
+                                            fontSize = 7.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isOwned) NothingRed else NothingTextTertiary,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

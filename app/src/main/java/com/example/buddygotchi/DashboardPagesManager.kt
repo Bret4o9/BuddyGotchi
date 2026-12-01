@@ -61,11 +61,10 @@ object DashboardPageTemplates {
     val INVENTORY = DashboardPageTemplate(
         id = "inventory",
         name = "INVENTORY",
-        description = "Buddy Studio, Gear Items & Store",
+        description = "Buddy Studio & Store",
         iconEmoji = "🎒",
         defaultLayout = listOf(
             DashboardWidgetItem(DashboardWidgetId.PETS, WidgetSize.WIDE),
-            DashboardWidgetItem(DashboardWidgetId.ITEMS, WidgetSize.WIDE),
             DashboardWidgetItem(DashboardWidgetId.STORE, WidgetSize.MAX)
         )
     )
@@ -87,7 +86,6 @@ object DashboardPagesManager {
 
     val DEFAULT_INVENTORY_LAYOUT = listOf(
         DashboardWidgetItem(DashboardWidgetId.PETS, WidgetSize.WIDE),
-        DashboardWidgetItem(DashboardWidgetId.ITEMS, WidgetSize.WIDE),
         DashboardWidgetItem(DashboardWidgetId.STORE, WidgetSize.MAX)
     )
 

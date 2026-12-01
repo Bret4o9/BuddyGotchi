@@ -47,7 +47,6 @@ enum class DashboardWidgetId(
     PASSWORDS("Passwords", canRemove = true),
     GROCERY("Groceries", canRemove = true),
     PETS("Buddy Studio", canRemove = true),
-    ITEMS("Items", canRemove = true),
     STORE("Store", canRemove = true),
     TEST_ALERT("Alert Tester", canRemove = true)
 }
@@ -132,7 +131,6 @@ data class DashboardWidgetItem(
         DashboardWidgetId.PASSWORDS -> WidgetSize.WIDE
         DashboardWidgetId.GROCERY -> WidgetSize.WIDE
         DashboardWidgetId.PETS -> WidgetSize.WIDE
-        DashboardWidgetId.ITEMS -> WidgetSize.WIDE
         DashboardWidgetId.STORE -> WidgetSize.MAX
         DashboardWidgetId.TEST_ALERT -> WidgetSize.WIDE
     }
@@ -271,7 +269,6 @@ object DashboardLayoutManager {
             DashboardWidgetId.PASSWORDS -> WidgetSize.WIDE
             DashboardWidgetId.GROCERY -> WidgetSize.WIDE
             DashboardWidgetId.PETS -> WidgetSize.WIDE
-            DashboardWidgetId.ITEMS -> WidgetSize.WIDE
             DashboardWidgetId.STORE -> WidgetSize.MAX
             DashboardWidgetId.TEST_ALERT -> WidgetSize.WIDE
         }
@@ -379,7 +376,6 @@ object LeftDashboardLayoutManager {
             DashboardWidgetId.BUDDY -> WidgetSize.HALF
             DashboardWidgetId.CLOCK -> WidgetSize.MAX
             DashboardWidgetId.PETS -> WidgetSize.WIDE
-            DashboardWidgetId.ITEMS -> WidgetSize.WIDE
             DashboardWidgetId.STORE -> WidgetSize.MAX
             DashboardWidgetId.TEST_ALERT -> WidgetSize.WIDE
         }

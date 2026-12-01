@@ -675,12 +675,6 @@ private fun ShelfRackItem(
                         size = WidgetSize.WIDE
                     )
                 }
-                DashboardWidgetId.ITEMS -> {
-                    ItemsWidget(
-                        size = WidgetSize.WIDE,
-                        buddyLevel = buddyLevel
-                    )
-                }
                 DashboardWidgetId.STORE -> {
                     StoreWidget(
                         size = WidgetSize.MAX,

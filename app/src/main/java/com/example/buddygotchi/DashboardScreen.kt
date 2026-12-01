@@ -1642,12 +1642,6 @@ fun RenderDashboardWidgetContent(
                 isEditMode = isEditMode
             )
         }
-        DashboardWidgetId.ITEMS -> {
-            ItemsWidget(
-                size = liveSize,
-                buddyLevel = buddyLevel
-            )
-        }
         DashboardWidgetId.STORE -> {
             StoreWidget(
                 size = liveSize,
