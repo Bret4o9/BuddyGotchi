@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import com.example.buddygotchi.squad.SquadManager
+import com.example.buddygotchi.ui.theme.AppThemeState
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -35,7 +36,7 @@ data class CompanionGearItemEntry(
 enum class StoreCategory(val label: String) {
     BUDDIES("BUDDIES"),
     ITEMS("ITEMS"),
-    GOODIES("GOODIES")
+    THEMES("THEMES")
 }
 
 data class StoreCatalogEntry(
@@ -48,7 +49,12 @@ data class StoreCatalogEntry(
     val requiredXp: Int = 0,
     val isAvailableNow: Boolean = true,
     val unlocksPetId: String? = null,
-    val unlocksItemId: String? = null
+    val unlocksItemId: String? = null,
+    val unlocksThemeId: String? = null,
+    val isFeatured: Boolean = false,
+    val saleBadge: String? = null,
+    val originalPriceLabel: String? = null,
+    val previewPetId: String? = null
 )
 
 object AccountAndInventoryManager {
@@ -63,6 +69,7 @@ object AccountAndInventoryManager {
     private const val KEY_EQUIPPED_ITEMS = "equipped_items_json"
     private const val KEY_CLAIMED_GOODIES = "claimed_goodies_json"
     private const val KEY_PET_NICKNAMES = "pet_nicknames_json"
+    private const val KEY_ACTIVE_THEME_ID = "active_theme_id"
 
     // Legal & Consent keys
     private const val KEY_CONSENT_BANNER_ANSWERED = "consent_banner_answered"
@@ -186,67 +193,121 @@ object AccountAndInventoryManager {
     )
 
     val storeCatalog: List<StoreCatalogEntry> = listOf(
+        // Featured Item (On Sale This Week)
         StoreCatalogEntry(
             id = "store_item_holo_crown",
             title = "HOLO-GLYPH CROWN",
             category = StoreCategory.ITEMS,
-            subtitle = "HEAD GEAR • STARTER STORE DROP",
-            description = "Equippable floating red-matrix holographic crown for your companion. Free starter store drop!",
+            subtitle = "HEAD GEAR",
+            description = "Floating red-matrix holographic crown for your companion.",
             priceLabel = "FREE DROP",
+            originalPriceLabel = "100 XP",
+            saleBadge = "WEEKLY DEAL",
             requiredXp = 0,
             isAvailableNow = true,
+            isFeatured = true,
             unlocksItemId = "item_holo_crown"
         ),
         StoreCatalogEntry(
             id = "store_item_plasma_wings",
             title = "NEON MATRIX WINGS",
             category = StoreCategory.ITEMS,
-            subtitle = "BACK MODULE • XP REWARD",
-            description = "Equippable dot-matrix glider wings unlocked via Store XP milestone.",
-            priceLabel = "50 XP UNLOCK",
+            subtitle = "BACK MODULE",
+            description = "Lightweight dot-matrix glider wings unlocked via XP.",
+            priceLabel = "50 XP",
             requiredXp = 50,
             isAvailableNow = true,
             unlocksItemId = "item_plasma_wings"
         ),
         StoreCatalogEntry(
-            id = "store_goodie_founder_badge",
-            title = "FOUNDER OPERATOR BADGE",
-            category = StoreCategory.GOODIES,
-            subtitle = "ACCOUNT GOODIE • EARLY ADOPTER",
-            description = "Commemorative Season 01 Founder badge stored in your cross-device account profile.",
-            priceLabel = "FREE CLAIM",
-            requiredXp = 0,
-            isAvailableNow = true
+            id = "store_item_glyph_halo",
+            title = "GLYPH HALO RING",
+            category = StoreCategory.ITEMS,
+            subtitle = "HEAD GEAR",
+            description = "Floating monochrome LED halo ring.",
+            priceLabel = "75 XP",
+            requiredXp = 75,
+            isAvailableNow = true,
+            unlocksItemId = "item_glyph_halo"
         ),
         StoreCatalogEntry(
-            id = "store_goodie_glyph_pack",
-            title = "GLYPH AUDIO & HAPTIC PACK",
-            category = StoreCategory.GOODIES,
-            subtitle = "SYSTEM GOODIE • TACTILE PRESETS",
-            description = "Extra mechanical drum-roll & companion chime presets for Nothing OS enthusiasts.",
-            priceLabel = "100 XP UNLOCK",
-            requiredXp = 100,
-            isAvailableNow = true
+            id = "store_item_thruster_pack",
+            title = "MICRO THRUSTER",
+            category = StoreCategory.ITEMS,
+            subtitle = "BACK MODULE",
+            description = "Orbital stabilizer thruster pack.",
+            priceLabel = "150 XP",
+            requiredXp = 150,
+            isAvailableNow = true,
+            unlocksItemId = "item_thruster_pack"
+        ),
+        // Buddies Category
+        StoreCatalogEntry(
+            id = "store_buddy_boitan",
+            title = "BOITAN (3D)",
+            category = StoreCategory.BUDDIES,
+            subtitle = "3D COMPANION",
+            description = "Animated 3D roll variant companion.",
+            priceLabel = "FREE",
+            requiredXp = 0,
+            isAvailableNow = true,
+            unlocksPetId = "pet_ssrb_boitan",
+            previewPetId = "pet_ssrb_boitan"
+        ),
+        StoreCatalogEntry(
+            id = "store_buddy_trio",
+            title = "COMPANION TRIO",
+            category = StoreCategory.BUDDIES,
+            subtitle = "3D COMPANION",
+            description = "All 3 animated companions together.",
+            priceLabel = "FREE",
+            requiredXp = 0,
+            isAvailableNow = true,
+            unlocksPetId = "pet_ssrb_trio",
+            previewPetId = "pet_ssrb_trio"
         ),
         StoreCatalogEntry(
             id = "store_buddy_cyber_kitsune",
-            title = "CYBER KITSUNE (3D)",
+            title = "CYBER KITSUNE",
             category = StoreCategory.BUDDIES,
-            subtitle = "ANIMATED 3D COMPANION • WAVE 2",
-            description = "Dual-tail monochrome cybernetic fox companion with custom idle & celebration animations.",
+            subtitle = "WAVE 2 DROP",
+            description = "Dual-tail monochrome cybernetic fox companion.",
             priceLabel = "COMING SOON",
             requiredXp = 0,
             isAvailableNow = false
         ),
         StoreCatalogEntry(
             id = "store_buddy_mecha_owl",
-            title = "CHRONO OWL MK-II (3D)",
+            title = "CHRONO OWL MK-II",
             category = StoreCategory.BUDDIES,
-            subtitle = "ANIMATED 3D COMPANION • WAVE 2",
-            description = "Precision mechanical owl with rotating DSEG-7 ocular lenses and wing-flap alerts.",
+            subtitle = "WAVE 2 DROP",
+            description = "Mechanical owl with DSEG-7 ocular lenses.",
             priceLabel = "COMING SOON",
             requiredXp = 0,
             isAvailableNow = false
+        ),
+        // Themes Category (Dark & Inverted Light Mode)
+        StoreCatalogEntry(
+            id = "store_theme_dark",
+            title = "DARK MODE",
+            category = StoreCategory.THEMES,
+            subtitle = "NOTHING OS DEFAULT",
+            description = "Classic deep obsidian dark interface with Nothing Red accents.",
+            priceLabel = "DEFAULT",
+            requiredXp = 0,
+            isAvailableNow = true,
+            unlocksThemeId = "theme_dark"
+        ),
+        StoreCatalogEntry(
+            id = "store_theme_light",
+            title = "LIGHT MODE",
+            category = StoreCategory.THEMES,
+            subtitle = "INVERTED PALETTE",
+            description = "Inverted crisp light monochrome interface with Nothing Red accents.",
+            priceLabel = "FREE",
+            requiredXp = 0,
+            isAvailableNow = true,
+            unlocksThemeId = "theme_light"
         )
     )
 
@@ -271,6 +332,7 @@ object AccountAndInventoryManager {
     val equippedItemIdsState = mutableStateListOf("item_dot_collar")
     val claimedGoodieIdsState = mutableStateListOf<String>()
     val petNicknamesState = mutableStateMapOf<String, String>()
+    val activeThemeIdState = mutableStateOf("theme_dark")
 
     // Legal & Consent observable state
     val hasAnsweredConsentBannerState = mutableStateOf(false)
@@ -357,6 +419,9 @@ object AccountAndInventoryManager {
         ageConsentVerifiedState.value = prefs.getBoolean(KEY_AGE_CONSENT_VERIFIED, false)
         updatesSubscribedState.value = prefs.getBoolean(KEY_UPDATES_SUBSCRIBED, false)
         lastSyncTimestampState.value = prefs.getLong(KEY_LAST_SYNC_TIME, 0L)
+        val savedTheme = prefs.getString(KEY_ACTIVE_THEME_ID, "theme_dark") ?: "theme_dark"
+        activeThemeIdState.value = savedTheme
+        AppThemeState.isLightModeState.value = (savedTheme == "theme_light")
 
         autoUnlockForCurrentLevel(context)
         isInitialized = true
@@ -480,15 +545,28 @@ object AccountAndInventoryManager {
     }
 
     fun isStoreEntryUnlocked(entry: StoreCatalogEntry): Boolean {
+        if (entry.unlocksThemeId != null) return true
         if (entry.unlocksPetId != null && entry.unlocksPetId in unlockedPetIdsState) return true
         if (entry.unlocksItemId != null && entry.unlocksItemId in unlockedItemIdsState) return true
         return entry.id in claimedGoodieIdsState
+    }
+
+    fun equipTheme(context: Context, themeId: String) {
+        ensureInitialized(context)
+        activeThemeIdState.value = themeId
+        AppThemeState.isLightModeState.value = (themeId == "theme_light")
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_ACTIVE_THEME_ID, themeId).apply()
     }
 
     fun claimStoreEntry(context: Context, entry: StoreCatalogEntry): Result<String> {
         ensureInitialized(context)
         if (!entry.isAvailableNow) {
             return Result.failure(IllegalArgumentException("${entry.title} will arrive in a future Store wave."))
+        }
+        if (entry.unlocksThemeId != null) {
+            equipTheme(context, entry.unlocksThemeId)
+            return Result.success("APPLIED: ${entry.title}")
         }
         val currentXp = TaskManager.getBuddyXp(context)
         if (currentXp < entry.requiredXp) {

@@ -46,7 +46,7 @@ enum class DashboardWidgetId(
     NOTES("Notes", canRemove = true),
     PASSWORDS("Passwords", canRemove = true),
     GROCERY("Groceries", canRemove = true),
-    PETS("Pets", canRemove = true),
+    PETS("Buddy Studio", canRemove = true),
     ITEMS("Items", canRemove = true),
     STORE("Store", canRemove = true),
     TEST_ALERT("Alert Tester", canRemove = true)

@@ -671,9 +671,8 @@ private fun ShelfRackItem(
                     ClockWidget(size = WidgetSize.MAX)
                 }
                 DashboardWidgetId.PETS -> {
-                    PetsWidget(
-                        size = WidgetSize.WIDE,
-                        buddyLevel = buddyLevel
+                    BuddyStudioWidget(
+                        size = WidgetSize.WIDE
                     )
                 }
                 DashboardWidgetId.ITEMS -> {

@@ -1637,9 +1637,9 @@ fun RenderDashboardWidgetContent(
             )
         }
         DashboardWidgetId.PETS -> {
-            PetsWidget(
+            BuddyStudioWidget(
                 size = liveSize,
-                buddyLevel = buddyLevel
+                isEditMode = isEditMode
             )
         }
         DashboardWidgetId.ITEMS -> {

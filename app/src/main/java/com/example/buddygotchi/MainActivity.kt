@@ -44,6 +44,7 @@ class MainActivity : ComponentActivity() {
         }
 
         enableEdgeToEdge()
+        AccountAndInventoryManager.ensureInitialized(this)
 
         val clipReceiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(context: android.content.Context?, intent: android.content.Intent?) {

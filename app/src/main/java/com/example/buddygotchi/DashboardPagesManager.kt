@@ -61,7 +61,7 @@ object DashboardPageTemplates {
     val INVENTORY = DashboardPageTemplate(
         id = "inventory",
         name = "INVENTORY",
-        description = "Pets, Gear Items & Buddy Store",
+        description = "Buddy Studio, Gear Items & Store",
         iconEmoji = "🎒",
         defaultLayout = listOf(
             DashboardWidgetItem(DashboardWidgetId.PETS, WidgetSize.WIDE),

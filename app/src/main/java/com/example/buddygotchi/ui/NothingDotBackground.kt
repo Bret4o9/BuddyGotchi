@@ -26,6 +26,7 @@ import com.example.buddygotchi.DashboardGridDefaults
 import com.example.buddygotchi.DashboardWidgetId
 import com.example.buddygotchi.DashboardWidgetItem
 import com.example.buddygotchi.WidgetSize
+import com.example.buddygotchi.ui.theme.AppThemeState
 import com.example.buddygotchi.ui.theme.NothingRed
 import kotlin.math.max
 
@@ -96,6 +97,9 @@ fun DashboardGridBackground(
     val xCoordsBuffer = remember { FloatArray(DashboardGridDefaults.COLUMNS * 4) }
     val yCoordsBuffer = remember { FloatArray(4) }
 
+    val isLightMode = AppThemeState.isLightModeState.value
+    val dotBaseColor = if (isLightMode) Color.Black else Color.White
+
     Canvas(modifier = modifier) {
         val currentScrollY = scrollYProvider?.invoke() ?: scrollY
         val canvasWidth = size.width
@@ -149,7 +153,7 @@ fun DashboardGridBackground(
             val strokeWidth = 1.dp.toPx()
             val slotCornerRadius = CornerRadius(16.dp.toPx())
             val slotStroke = Stroke(width = strokeWidth, pathEffect = dashEffect)
-            val slotColor = Color.White.copy(alpha = 0.10f * editModeProgress)
+            val slotColor = dotBaseColor.copy(alpha = 0.12f * editModeProgress)
 
             for (r in 0 until totalGridRows) {
                 val rTop = getRowTop(r)
@@ -207,8 +211,8 @@ fun DashboardGridBackground(
         // 3. Draw Background Dots aligned with the modular grid (zero heap allocations)
         val normalDotRadius = 1.2.dp.toPx()
         val illuminatedDotRadius = 2.0.dp.toPx()
-        val baseAlpha = 0.08f + 0.12f * editModeProgress
-        val normalDotColor = Color.White.copy(alpha = baseAlpha)
+        val baseAlpha = (if (isLightMode) 0.11f else 0.08f) + 0.12f * editModeProgress
+        val normalDotColor = dotBaseColor.copy(alpha = baseAlpha)
         val illuminatedDotColor = NothingRed.copy(alpha = 0.95f)
 
         var xIdx = 0

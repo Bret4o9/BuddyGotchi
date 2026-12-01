@@ -1,37 +1,74 @@
 package com.example.buddygotchi.ui.theme
 
+import android.app.Activity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
-private val NothingColorScheme = darkColorScheme(
+private val NothingDarkColorScheme = darkColorScheme(
     primary = NothingRed,
     onPrimary = Color.White,
-    primaryContainer = NothingRedDim,
+    primaryContainer = NothingDarkRedDim,
     onPrimaryContainer = Color.White,
-    secondary = NothingTextSecondary,
-    onSecondary = NothingWhite,
+    secondary = NothingDarkTextSecondary,
+    onSecondary = NothingDarkTextPrimary,
     tertiary = NothingRed,
     onTertiary = Color.White,
-    background = NothingBlack,
-    onBackground = NothingWhite,
-    surface = NothingCardSurface,
-    onSurface = NothingWhite,
-    surfaceVariant = NothingSurfaceVariant,
-    onSurfaceVariant = NothingWhite,
-    outline = NothingTextTertiary, // WCAG AA compliant text/outline contrast (>= 4.5:1)
-    outlineVariant = NothingBorder
+    background = NothingDarkBlack,
+    onBackground = NothingDarkTextPrimary,
+    surface = NothingDarkCard,
+    onSurface = NothingDarkTextPrimary,
+    surfaceVariant = NothingDarkVariant,
+    onSurfaceVariant = NothingDarkTextPrimary,
+    outline = NothingDarkTextTertiary,
+    outlineVariant = NothingDarkBorderColor
+)
+
+private val NothingLightColorScheme = lightColorScheme(
+    primary = NothingRed,
+    onPrimary = Color.White,
+    primaryContainer = NothingLightRedDim,
+    onPrimaryContainer = NothingLightTextPrimary,
+    secondary = NothingLightTextSecondary,
+    onSecondary = NothingLightTextPrimary,
+    tertiary = NothingRed,
+    onTertiary = Color.White,
+    background = NothingLightBg,
+    onBackground = NothingLightTextPrimary,
+    surface = NothingLightCard,
+    onSurface = NothingLightTextPrimary,
+    surfaceVariant = NothingLightVariant,
+    onSurfaceVariant = NothingLightTextPrimary,
+    outline = NothingLightTextTertiary,
+    outlineVariant = NothingLightBorderColor
 )
 
 @Composable
 fun BuddyGotchiTheme(
-    darkTheme: Boolean = true,
+    darkTheme: Boolean = !AppThemeState.isLightModeState.value,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    val isLight = !darkTheme
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = isLight
+                controller.isAppearanceLightNavigationBars = isLight
+            }
+        }
+    }
+
     MaterialTheme(
-        colorScheme = NothingColorScheme,
+        colorScheme = if (isLight) NothingLightColorScheme else NothingDarkColorScheme,
         typography = Typography,
         content = content
     )
