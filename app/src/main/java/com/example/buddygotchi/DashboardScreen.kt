@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
+import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -54,6 +55,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextOverflow
 import com.example.buddygotchi.ui.nothingDotGrid
 import com.example.buddygotchi.ui.DashboardGridBackground
 import com.example.buddygotchi.ui.SlimScrollWheel
@@ -357,6 +359,56 @@ fun DashboardScreen(
     }
 
     val scrollState = rememberScrollState()
+
+    fun resetCurrentPage() {
+        val currentPageItem = pages.getOrNull(pagerState.currentPage)
+        when {
+            currentPageItem?.type == DashboardPageType.MAIN -> {
+                val defaultMainLayout = DashboardLayoutManager.getDefaultLayout()
+                val defaultIds = defaultMainLayout.map { it.widgetId }.toSet()
+
+                // Remove any default Main page widgets from secondary/custom pages to prevent duplicates
+                if (leftLayout.any { it.widgetId in defaultIds }) {
+                    updateLeftLayout(leftLayout.filter { it.widgetId !in defaultIds })
+                }
+                val updatedCustomLayouts = customPageLayouts.toMutableMap()
+                var customChanged = false
+                customPageLayouts.forEach { (pageId, pageWidgets) ->
+                    if (pageWidgets.any { it.widgetId in defaultIds }) {
+                        val filtered = pageWidgets.filter { it.widgetId !in defaultIds }
+                        updatedCustomLayouts[pageId] = filtered
+                        DashboardPagesManager.saveCustomPageLayout(context, pageId, filtered)
+                        customChanged = true
+                    }
+                }
+                if (customChanged) {
+                    customPageLayouts = updatedCustomLayouts
+                }
+
+                updateLayout(defaultMainLayout)
+                activeResizeWidgetId = null
+                activeResizePreviewSize = null
+                focusedEditWidgetId = null
+                triggerSnap()
+                coroutineScope.launch {
+                    scrollState.animateScrollTo(0)
+                }
+                Toast.makeText(context, "MAIN PAGE RESET TO DEFAULT", Toast.LENGTH_SHORT).show()
+            }
+            currentPageItem?.id == "page_left" -> {
+                updateLeftLayout(emptyList())
+                triggerSnap()
+                Toast.makeText(context, "${currentPageItem.title} RESET TO SHELF", Toast.LENGTH_SHORT).show()
+            }
+            currentPageItem?.type == DashboardPageType.CUSTOM_GRID -> {
+                val pageId = currentPageItem.id
+                customPageLayouts = customPageLayouts + (pageId to emptyList())
+                DashboardPagesManager.saveCustomPageLayout(context, pageId, emptyList())
+                triggerSnap()
+                Toast.makeText(context, "${currentPageItem.title} RESET TO SHELF", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     var draggedIndex by remember { mutableStateOf<Int?>(null) }
     var dragOffsetY by remember { mutableFloatStateOf(0f) }
     val dropAnimOffsetY = remember { Animatable(0f) }
@@ -413,6 +465,7 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
+                    modifier = Modifier.weight(1f, fill = false),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -424,31 +477,61 @@ fun DashboardScreen(
                     )
                     Text(
                         text = if (isEditMode) "EDITING LAYOUT" else "BUDDYGOTCHI",
-                        fontSize = 13.sp,
+                        fontSize = if (isEditMode) 12.sp else 13.sp,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 2.sp,
-                        color = NothingRed
+                        letterSpacing = if (isEditMode) 1.4.sp else 2.sp,
+                        color = NothingRed,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
 
                 if (isEditMode) {
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(NothingRed)
-                            .clickable {
-                                isEditMode = false
-                                triggerDropHaptic()
-                            }
-                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text(
-                            text = "✓ DONE",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 1.sp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
+                        if (!isCurrentPageSquad) {
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = NothingCardSurface,
+                                border = BorderStroke(1.dp, NothingBorder),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .clickable {
+                                        resetCurrentPage()
+                                    }
+                                    .semantics { contentDescription = "Reset current page layout" }
+                            ) {
+                                Text(
+                                    text = "RESET",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    letterSpacing = 1.sp,
+                                    color = NothingWhite,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(NothingRed)
+                                .clickable {
+                                    isEditMode = false
+                                    triggerDropHaptic()
+                                }
+                                .padding(horizontal = 14.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = "✓ DONE",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 1.sp,
+                                color = MaterialTheme.colorScheme.onPrimary
+                            )
+                        }
                     }
                 } else {
                     // Centered Account Pill with generous spacing between BUDDYGOTCHI and Page Drum Roll

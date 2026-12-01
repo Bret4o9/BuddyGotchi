@@ -146,10 +146,9 @@ object DashboardLayoutManager {
 
     fun getDefaultLayout(): List<DashboardWidgetItem> = listOf(
         DashboardWidgetItem(DashboardWidgetId.CLOCK, WidgetSize.MAX),
-        DashboardWidgetItem(DashboardWidgetId.TEST_ALERT, WidgetSize.WIDE),
-        DashboardWidgetItem(DashboardWidgetId.TODAY, WidgetSize.WIDE),
-        DashboardWidgetItem(DashboardWidgetId.NEXT, WidgetSize.HALF),
-        DashboardWidgetItem(DashboardWidgetId.BUDDY, WidgetSize.HALF)
+        DashboardWidgetItem(DashboardWidgetId.BUDDY, WidgetSize.MAX),
+        DashboardWidgetItem(DashboardWidgetId.NEXT, WidgetSize.WIDE),
+        DashboardWidgetItem(DashboardWidgetId.TEST_ALERT, WidgetSize.WIDE)
     )
 
     fun loadLayout(context: Context): List<DashboardWidgetItem> {
